@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDP Fevral Strategik Hisobot</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .slide-transition { transition: all 0.5s ease-in-out; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #555; }
+    .glass-panel { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+  </style>
+</head>
+<body class="bg-gray-900 text-white font-sans h-screen flex flex-col overflow-hidden">
+  
+  <!-- Slide Display Area -->
+  <div class="flex-grow flex items-center justify-center p-4 md:p-12 transition-all duration-500 relative">
+    <div id="slide-card" class="w-full max-w-5xl aspect-video bg-white text-gray-800 rounded-xl shadow-2xl overflow-hidden relative flex flex-col transition-all duration-300">
+      <div id="slide-content-wrapper" class="h-full flex flex-col relative z-10"></div>
+      <div id="slide-bg-overlay" class="absolute inset-0 z-0"></div>
+      <div class="absolute bottom-4 right-8 z-20 opacity-50 text-xs font-bold tracking-widest" id="slide-number">1 / 9</div>
+    </div>
+  </div>
+  
+  <!-- Controls -->
+  <div class="h-20 bg-gray-800 border-t border-gray-700 flex items-center justify-between px-4 md:px-24 shrink-0 shadow-inner">
+    <button id="prev-btn" onclick="prevSlide()" class="flex items-center gap-2 px-6 py-3 rounded-full font-bold transition-all bg-white text-gray-900 hover:bg-green-500 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed shadow-md">
+      <i data-lucide="chevron-left" class="w-5 h-5"></i> Oldingi
+    </button>
+    
+    <div class="hidden md:flex gap-2 items-center" id="progress-dots"></div>
+    
+    <button id="next-btn" onclick="nextSlide()" class="flex items-center gap-2 px-6 py-3 rounded-full font-bold transition-all bg-green-600 text-white hover:bg-green-500 disabled:opacity-50 disabled:cursor-not-allowed shadow-md">
+      Keyingi <i data-lucide="chevron-right" class="w-5 h-5"></i>
+    </button>
+  </div>
+  
+  <script>
+    // --- DATA: FEVRAL HISOBOTI ---
+    const slides = [
+    {
+      id: 1,
+      type: 'title',
+      title: "OYLIK STRATEGIK HISOBOT",
+      subtitle: "PDP EcoSystem Fevral Natijalari",
+      author: "Boburjon O'ktamovich Jo'rayev",
+      role: "PDP Junior Direktori",
+      date: "Fevral 2026",
+      bg: "bg-gradient-to-br from-gray-900 via-gray-800 to-green-900"
+    },
+    {
+      id: 2,
+      type: 'content',
+      title: "Strategik Rejalashtirish va Moliya",
+      icon: "pie-chart",
+      iconColor: "text-green-500",
+      content: [
+      {
+        heading: "6 Oylik To'liq Harakatlar Rejasi",
+        text: "Fevral-Iyul oylari uchun o'quvchilar soni, yangi sotuvlar, STOP talabalar soni va oylik xarajatlar aniq hisoblab chiqildi. Pragnozlar 90% aniqlikda tuzilib, Sh. Raxmatov bilan tasdiqlandi."
+      },
+      {
+        heading: "Oy Tushumi va Reja",
+        text: "Reja qilingan 500 mln so'mdan 454 mln so'm yig'ildi. Ramazon oyi ta'siri (oilalarning mart oyiga qo'shib to'lashi) to'liq bajarilishiga to'siq bo'ldi. Har 10 kunlik nazorat (INVOYS) joriy etildi."
+      }
+      ]
+    },
+    {
+      id: 3,
+      type: 'content',
+      title: "Sotuv va Marketing Yutuqlari",
+      icon: "trending-up",
+      iconColor: "text-green-500",
+      content: [
+      {
+        heading: "Sotuv Rejasi: 129% ga Bajarildi 🚀",
+        text: "Jami 112 ta o'quvchi o'rniga 145 ta sotuv qilindi! Lead narxi optimallashtirilib, $1.8 dan $1.4-$1.5 gacha tushirildi."
+      },
+      {
+        heading: "Organik Mijozlar va Instagram",
+        text: "Instagram obunachilari 17K dan 18.5K ga yetdi (PDP School'dan o'zib ketdik). Jami mijozlarning 40% (45 nafari) to'g'ridan-to'g'ri ijtimoiy tarmoqdan organik keldi."
+      },
+      {
+        heading: "Chilonzor Filialida Krizis Yechimi",
+        text: "Sustlashgan sotuvni ko'tarish uchun 15 ta maxsus target va 10 ta post video qilindi. Natijada reja 110% ga, qarzdorlikni yopish 98% ga yetdi."
+      }
+      ]
+    },
+    {
+      id: 4,
+      type: 'content',
+      title: "Ta'lim Sifati va Jamoa",
+      icon: "users",
+      iconColor: "text-blue-500",
+      content: [
+      {
+        heading: "Mentorlar Tarkibini Yangilash",
+        text: "Sifatni oshirish maqsadida Chilonzor va Bektemirdan 1 nafardan mentor ishdan olinib, HR'siz o'rniga yangi mutaxassislar qo'yildi."
+      },
+      {
+        heading: "Talabalar bilan To'ldirish",
+        text: "Yangi guruhlar ko'paygani sababli mentor ehtiyoji tug'ildi. T.Xalilov / To'lqinbek bilan ishlab, Akademiya va Universitetning 4 nafar talabasi ishga olindi."
+      },
+      {
+        heading: "Musobaqalar va Ota-onalar",
+        text: "Frontend bo'yicha jamoaviy musobaqa o'tkazildi. Telegram guruhlari ismlar bilan tartiblanib, aloqa va ishonch oshirildi."
+      }
+      ]
+    },
+    {
+      id: 5,
+      type: 'content',
+      title: "Operatsion Muammolar va Yechimlar",
+      icon: "zap",
+      iconColor: "text-yellow-500",
+      content: [
+      {
+        heading: "Naqd Pul Yig'ishdagi Qiyinchilik",
+        problem: "Tushumni filiallardan naqd yig'ishda resurs va vaqt yo'qotildi.",
+        solution: "Har bir filialda PAYNET budkalari o'rnatildi! Telegram guruhlarga maxsus QR kodlar tarqatilib, ota-onalarga onlayn to'lash imkoni berildi."
+      },
+      {
+        heading: "STOP'larning Oldini Olish",
+        problem: "O'quvchilarning darsni tashlab ketish xavfi.",
+        solution: "Head mentorlar tomonidan offlayn tekshiruv yo'lga qo'yildi. Mentorlarning toifasi talabalarni ushlab qolishiga qarab belgilanadigan bo'ldi."
+      }
+      ]
+    },
+    {
+      id: 6,
+      type: 'list',
+      title: "Raqamlashtirish: Yangi PDP Junior Sayti (TZ)",
+      icon: "monitor",
+      iconColor: "text-indigo-500",
+      items: [
+      "Saytning yangi versiyasi uchun 100% TZ (Texnik Topshiriq) ishlab chiqildi.",
+      "Rollarni ajratish: Student, Teacher, Admin, Guest panellari.",
+      "Avtomatlashgan Test tizimi: Uy vazifalarini onlayn bajarish va tekshirish.",
+      "Reyting tizimi: Har oylik Top Students reytingi va ballar tizimi.",
+      "Texnologik stek: React/Vue, Tailwind, Node.js va PostgreSQL.",
+      "Mart oyida saytni 70% yakunlash rejalashtirilgan."
+      ]
+    },
+    {
+      id: 7,
+      type: 'content',
+      title: "Strategik Xavf: AI va Yangi Yo'nalishlar",
+      icon: "shield-alert",
+      iconColor: "text-red-500",
+      content: [
+      {
+        heading: "Frontend'ning Trenddan Tushishi",
+        problem: "Yaqin 8-10 oy ichida AI frontend'ning katta qismini egallab, sotuvlarimiz tushib ketish ehtimoli yuqori.",
+        solution: "Kelajakni prognoz qilib, Junior tizimiga zudlik bilan 3 ta YANGI YO'NALISH qo'shish rejalashtirildi."
+      },
+      {
+        heading: "Yangi Transformatsiya Qadamlari",
+        text: "1. Kiberxavfsizlik va Data Analitika (Boshlang'ich)\n2. Python + AI kurslari\n3. Robototexnika + AI + Muhandislik\n4. Frontend kursiga AI va kompyuter savodxonligini qo'shish."
+      }
+      ]
+    },
+    {
+      id: 8,
+      type: 'content',
+      title: "Mart Oyi Qadamlari va Hamkorlik",
+      icon: "briefcase",
+      iconColor: "text-emerald-500",
+      content: [
+      {
+        heading: "Ichki Kadrlarni O'qitish",
+        text: "Men IT sohasidan bo'lmaganim uchun, 3 nafar Head Mentorni zudlik bilan AI va Kiberxavfsizlik bo'yicha o'qitib, yangi kontentlarni ishlab chiqishni boshlaymiz."
+      },
+      {
+        heading: "Muhim Hamkorliklar: Kadrlar va Moliya",
+        text: "Yangi rejalar, kadrlar ta'minoti va Universititet talabalarini jalb qilishda T. XALILOV bilan ishlarni davom ettirish juda muhim."
+      },
+      {
+        heading: "Moliyaviy Nazorat",
+        text: "Yangi yo'nalishlarni moliyalashtirish, 6 oylik byudjet ijrosi va daromadlar tahlili bo'yicha SH. RAXMATOV bilan uzluksiz hamkorlik qilinadi."
+      }
+      ]
+    },
+    {
+      id: 9,
+      type: 'title',
+      title: "E'TIBORINGIZ UCHUN RAHMAT",
+      subtitle: "Katta maqsadlar sari yelkama-yelka!",
+      author: "Boburjon Jo'rayev",
+      role: "Fevral - 2026",
+      bg: "bg-green-900"
+    }
+    ];
+    
+    // --- STATE & REFERENCES ---
+    let currentSlide = 0;
+    const slideContentWrapper = document.getElementById('slide-content-wrapper');
+    const slideBgOverlay = document.getElementById('slide-bg-overlay');
+    const slideCard = document.getElementById('slide-card');
+    const slideNumber = document.getElementById('slide-number');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const dotsContainer = document.getElementById('progress-dots');
+    
+    // --- RENDER FUNCTION ---
+    function renderSlide() {
+      const slide = slides[currentSlide];
+      
+      // 1. Update Background
+      slideBgOverlay.className = 'absolute inset-0 z-0 ' + (slide.bg ? slide.bg : 'bg-gray-50');
+      if (slide.bg) {
+        slideCard.classList.remove('text-gray-800');
+        slideCard.classList.add('text-white');
+        slideNumber.classList.add('text-gray-300');
+        slideNumber.classList.remove('text-gray-500');
+      } else {
+        slideCard.classList.add('text-gray-800');
+        slideCard.classList.remove('text-white');
+        slideNumber.classList.add('text-gray-500');
+        slideNumber.classList.remove('text-gray-300');
+      }
+      
+      // 2. Build Content
+      let htmlContent = '';
+      
+      // --- TITLE SLIDE ---
+      if (slide.type === 'title') {
+        htmlContent = `
+                    <div class="h-full flex flex-col items-center justify-center text-center space-y-6 p-8 relative z-10">
+                        <div class="w-28 h-28 bg-white rounded-full flex items-center justify-center shadow-2xl mb-4 transform hover:scale-105 transition-transform">
+                           <div class="text-5xl font-black text-green-700">PDP</div>
+                        </div>
+                        <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight uppercase shadow-sm">${slide.title}</h1>
+                        <p class="text-xl md:text-2xl text-green-300 font-medium">${slide.subtitle}</p>
+                        <div class="mt-12 border-t-2 border-green-500 pt-8 w-full md:w-2/3 mx-auto">
+                            <p class="text-2xl font-bold">${slide.author}</p>
+                            <p class="text-lg opacity-90 mt-1">${slide.role}</p>
+                            ${slide.date ? `<p class="text-sm mt-4 opacity-70 flex items-center justify-center gap-2"><i data-lucide="calendar" class="w-4 h-4"></i> ${slide.date}</p>` : ''}
+                        </div>
+                    </div>
+                `;
+      } 
+      // --- STANDARD SLIDE ---
+      else {
+        const headerHtml = `
+                    <div class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 z-10 shrink-0 shadow-sm">
+                        <div class="flex items-center gap-4">
+                            <div class="bg-gray-100 p-2.5 rounded-xl shadow-inner">
+                                <i data-lucide="${slide.icon || 'bar-chart'}" class="w-6 h-6 ${slide.iconColor || 'text-green-600'}"></i>
+                            </div>
+                            <h2 class="text-xl md:text-2xl font-bold text-gray-800 tracking-tight uppercase truncate">${slide.title}</h2>
+                        </div>
+                        <div class="hidden md:flex items-center gap-3">
+                            <span class="text-sm font-bold text-green-800 bg-green-100 px-4 py-1.5 rounded-full shadow-sm">Fevral Hisoboti</span>
+                        </div>
+                    </div>
+                `;
+        
+        let bodyHtml = '';
+        
+        // LIST
+        if (slide.type === 'list') {
+          const itemsHtml = slide.items.map(item => `
+                        <li class="flex items-start gap-4 p-5 bg-white border border-gray-100 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+                            <div class="mt-0.5 min-w-[28px]">
+                                <i data-lucide="check-circle-2" class="w-7 h-7 text-indigo-500"></i>
+                            </div>
+                            <span class="text-lg text-gray-700 font-medium leading-relaxed">${item}</span>
+                        </li>
+                    `).join('');
+          
+          bodyHtml = `
+                        <div class="flex-grow p-8 overflow-y-auto bg-gray-50">
+                            <div class="h-full flex flex-col justify-center max-w-4xl mx-auto">
+                                <ul class="space-y-4">
+                                    ${itemsHtml}
+                                </ul>
+                            </div>
+                        </div>
+                    `;
+        }
+        // CONTENT
+        else {
+          const cardsHtml = slide.content.map(item => {
+            const isProblem = item.problem ? true : false;
+            const borderColor = isProblem ? 'border-yellow-500' : 'border-green-500';
+            const bgHighlight = isProblem ? 'bg-yellow-50' : 'bg-white';
+            
+            let extraHtml = '';
+            if (isProblem) {
+              extraHtml = `
+                                <div class="space-y-3 mt-4">
+                                    <div class="flex gap-3 items-start bg-red-50 p-3 rounded-lg border border-red-100">
+                                        <span class="text-red-600 font-bold text-xs bg-red-200 px-2 py-1 rounded shadow-sm">Muammo</span>
+                                        <p class="text-gray-700 text-sm font-medium">${item.problem}</p>
+                                    </div>
+                                    <div class="flex gap-3 items-start bg-green-50 p-3 rounded-lg border border-green-100">
+                                        <span class="text-green-700 font-bold text-xs bg-green-200 px-2 py-1 rounded shadow-sm">Yechim</span>
+                                        <p class="text-gray-800 text-sm font-bold">${item.solution}</p>
+                                    </div>
+                                </div>
+                            `;
+            }
+            
+            return `
+                            <div class="${bgHighlight} p-6 md:p-8 rounded-2xl border-t-4 ${borderColor} shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-center">
+                                <h3 class="text-xl font-extrabold text-gray-900 mb-3">${item.heading}</h3>
+                                ${item.text ? `<p class="text-gray-600 leading-relaxed text-base font-medium whitespace-pre-line">${item.text}</p>` : ''}
+                                ${extraHtml}
+                            </div>
+                        `;
+          }).join('');
+          
+          bodyHtml = `
+                        <div class="flex-grow p-8 overflow-y-auto bg-gray-50">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 h-full content-center max-w-6xl mx-auto">
+                                ${cardsHtml}
+                            </div>
+                        </div>
+                    `;
+        }
+        
+        htmlContent = headerHtml + bodyHtml;
+      }
+      
+      slideContentWrapper.innerHTML = htmlContent;
+      slideNumber.textContent = `${currentSlide + 1} / ${slides.length}`;
+      
+      // Buttons state
+      prevBtn.disabled = currentSlide === 0;
+      if(currentSlide === 0) prevBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      else prevBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      
+      nextBtn.disabled = currentSlide === slides.length - 1;
+      if(currentSlide === slides.length - 1) nextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      else nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      
+      updateDots();
+      lucide.createIcons();
+    }
+    
+    function updateDots() {
+      dotsContainer.innerHTML = slides.map((_, idx) => `
+                <div onclick="goToSlide(${idx})" class="cursor-pointer h-2.5 rounded-full transition-all duration-300 ${currentSlide === idx ? 'w-10 bg-green-500 shadow-md' : 'w-2.5 bg-gray-600 hover:bg-gray-400'}"></div>
+            `).join('');
+    }
+    
+    function nextSlide() { if (currentSlide < slides.length - 1) { currentSlide++; renderSlide(); } }
+    function prevSlide() { if (currentSlide > 0) { currentSlide--; renderSlide(); } }
+    function goToSlide(idx) { currentSlide = idx; renderSlide(); }
+    
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+    
+    // Init
+    renderSlide();
+  </script>
+</body>
+</html>
